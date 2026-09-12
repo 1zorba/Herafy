@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:chatApp/screen/Auth/apiLogin.dart';
+import 'package:chatApp/screen/Auth/apis.dart';
 
 class EditProfileScreen extends StatefulWidget {
   // سنمرر البيانات الحالية إلى هذه الشاشة لتعبئة الحقول

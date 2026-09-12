@@ -1,15 +1,15 @@
 import 'package:chatApp/pages/aboutUs.dart';
 import 'package:chatApp/screen/admin/admin_dashboard_screen.dart';
-import 'package:chatApp/screen/Home/job_listings_screen.dart';
+import 'package:chatApp/screen/Home/HomeScreen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-import 'package:chatApp/services/firebase_api.dart';
+import 'package:chatApp/firebase/services/firebase_api.dart';
 
 import 'screen/Auth/login.dart';
 import 'screen/splash_screen.dart';
 
-// --- ▼▼▼ 2. تعريف مفتاح الملاحة العام ▼▼▼ ---
+// --- تعريف مفتاح الملاحة العام  ---
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
@@ -30,16 +30,16 @@ class MyApp extends StatelessWidget {
     return 
     
     MaterialApp(
-      // --- ▼▼▼ 4. ربط مفتاح الملاحة بالتطبيق
+      // ---  4. ربط مفتاح الملاحة بالتطبيق
       navigatorKey: navigatorKey,
       title: ' Herafy',
  
       // البداية أصبحت Splash
-      home: const SplashScreen(),
+      home: const  SplashScreen(),
 
       debugShowCheckedModeBanner: false,
 
-      // --- ▼▼▼ 5. تعريف المسارات التي سيتم استخدامها ▼▼▼ ---
+      // ---  5. تعريف المسارات التي سيتم استخدامها  ---
       routes: {
         // يمكنك هنا إضافة شاشة مخصصة لعرض تفاصيل الإشعار إذا أردت
         // '/notification_screen': (context) => const NotificationScreen(),

@@ -7,5 +7,5 @@
 // }
 
 class ipClass {
-  final String ip = "http://192.168.202.72:8000";
+  final String ip = "http://192.168.77.72:8000";
 }

@@ -5,7 +5,8 @@ class ModernCard extends StatelessWidget {
   final String title;
   final VoidCallback? onTap;
 
-  const ModernCard(String s, {
+  const ModernCard(
+    String s, {
     Key? key,
     required this.imagePath,
     required this.title,
@@ -15,8 +16,8 @@ class ModernCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 140,
-      height: 160,
+      width: 300,
+      height: 80,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         // ظلال ناعمة ومتدرجة لتعطي عمقاً فخماً للكارت

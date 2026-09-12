@@ -1,8 +1,9 @@
 // lib/profile_screen.dart
 
 import 'dart:convert';
-import 'package:chatApp/screen/Auth/apiLogin.dart';
-import 'package:chatApp/screen/clients/editProfile.dart';
+import 'package:chatApp/screen/Auth/apis.dart';
+import 'package:chatApp/screen/Auth/clients/editProfile.dart';
+import 'package:chatApp/screen/Home/widgets/wedgetsAuth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -95,7 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         child: FloatingActionButton.extended(
           backgroundColor: Colors.transparent,
-           onPressed: () async {
+          onPressed: () async {
             try {
               final data = await _userProfileFuture;
               if (mounted) {
@@ -221,19 +222,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     child: Column(
                       children: [
-                        _buildInfoTile(
+                        buildInfoTile(
                           Icons.email_outlined,
                           'البريد الإلكتروني',
                           userData['email'] ?? 'غير متوفر',
                         ),
                         _buildDivider(),
-                        _buildInfoTile(
+                        buildInfoTile(
                           Icons.phone_outlined,
                           'رقم الهاتف',
                           userData['phone']?.toString() ?? 'غير متوفر',
                         ),
                         _buildDivider(),
-                        _buildInfoTile(
+                        buildInfoTile(
                           Icons.badge_outlined,
                           'الدور',
                           _translateRole(userData['role'] ?? ''),
@@ -241,7 +242,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         if (userData['profession'] != null &&
                             userData['profession'].isNotEmpty) ...[
                           _buildDivider(),
-                          _buildInfoTile(
+                          buildInfoTile(
                             Icons.construction_outlined,
                             'المهنة',
                             userData['profession'],
@@ -256,14 +257,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 // التحقق مما إذا كان المستخدم لديه ملف شخصي
                 if (profileData != null) ...[
-                  _buildProfileCard(
+                  buildProfileCard(
                     icon: Icons.lightbulb_outline_rounded,
                     title: 'المهارات',
                     content: profileData['Skills'] ?? 'لم تتم إضافة أي مهارات.',
                     accentColor: Colors.amber.shade700,
                   ),
 
-                  _buildProfileCard(
+                  buildProfileCard(
                     icon: Icons.timeline_rounded,
                     title: 'الخبرة',
                     content:
@@ -271,11 +272,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     accentColor: Colors.blue.shade600,
                   ),
 
-                  _buildRatingCard(
+                  buildRatingCard(
                     rating: (profileData['Rating'] as num?)?.toDouble() ?? 0.0,
                   ),
                 ] else ...[
-                  _buildEmptyProfileMessage(),
+                  buildEmptyProfileMessage(),
                 ],
 
                 const SizedBox(height: 90),
@@ -415,50 +416,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ودجت أسطر المعلومات المخصصة
-  Widget _buildInfoTile(IconData icon, String title, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: primaryColor.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: primaryColor, size: 22),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey.shade500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1E293B),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   String _translateRole(String role) {
     switch (role) {
       case 'worker':
@@ -470,178 +427,5 @@ class _ProfileScreenState extends State<ProfileScreen> {
       default:
         return role;
     }
-  }
-
-  // ودجت كروت المهارات والخبرات
-  Widget _buildProfileCard({
-    required IconData icon,
-    required String title,
-    required String content,
-    required Color accentColor,
-  }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: primaryColor.withOpacity(0.05),
-            blurRadius: 15,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: accentColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: accentColor, size: 22),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E293B),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              content.isEmpty ? 'لم تتم إضافة أي محتوى.' : content,
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.grey.shade700,
-                height: 1.6,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ودجت كرت التقييم العام المحسّن
-  Widget _buildRatingCard({required double rating}) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(20.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: primaryColor.withOpacity(0.05),
-            blurRadius: 15,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.amber.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.star_rounded,
-                  color: Colors.amber,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Text(
-                'التقييم العام',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              Text(
-                rating.toStringAsFixed(1),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1E293B),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Row(
-                children: List.generate(5, (index) {
-                  return Icon(
-                    index < rating
-                        ? Icons.star_rounded
-                        : Icons.star_border_rounded,
-                    color: Colors.amber,
-                    size: 22,
-                  );
-                }),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // رسالة البروفايل غير المكتمل
-  Widget _buildEmptyProfileMessage() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      margin: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: primaryColor.withOpacity(0.04),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: primaryColor.withOpacity(0.15)),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.assignment_ind_outlined, color: primaryColor, size: 48),
-          const SizedBox(height: 12),
-          const Text(
-            'ملفك الشخصي غير مكتمل',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1E293B),
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'اضغط على زر "تعديل الملف" لإنشاء ملفك وإضافة مهاراتك وخبراتك ليراك العملاء.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 14,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

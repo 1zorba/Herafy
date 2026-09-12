@@ -3,6 +3,7 @@ class AdminStats {
   final int messagesCount;
   final int conversationsCount;
   final int workersCount;
+  final int CategoriesCount;
   final int employersCount;
 
   AdminStats({
@@ -10,6 +11,7 @@ class AdminStats {
     required this.messagesCount,
     required this.conversationsCount,
     required this.workersCount,
+    required this.CategoriesCount,
     required this.employersCount,
   });
 
@@ -19,6 +21,7 @@ class AdminStats {
       messagesCount: json['messages_count'] ?? 0,
       conversationsCount: json['conversations_count'] ?? 0,
       workersCount: json['workers_count'] ?? 0,
+      CategoriesCount: json['CategoriesCount'] ?? 0,
       employersCount: json['employers_count'] ?? 0,
     );
   }

@@ -467,7 +467,7 @@ class _ChatScreenState extends State<ChatScreen> {
           decoration: BoxDecoration(
             color: scaffoldBg,
             image: DecorationImage(
-              image: const AssetImage('assets/images/admin.png'),
+              image: const AssetImage('images/admin.png'),
               fit: BoxFit.cover,
               opacity: _isDarkMode ? 0.03 : 0.05,
               onError: (_, __) {},

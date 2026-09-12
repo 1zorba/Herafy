@@ -1,7 +1,7 @@
  
 import 'dart:async';
 
-import 'package:chatApp/screen/Home/job_listings_screen.dart';
+import 'package:chatApp/screen/Home/HomeScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

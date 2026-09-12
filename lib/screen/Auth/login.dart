@@ -1,15 +1,15 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
-import 'package:chatApp/screen/Auth/apiLogin.dart';
+import 'package:chatApp/screen/Auth/apis.dart';
 import 'package:chatApp/screen/Auth/forgot_password_screen.dart';
 import 'package:chatApp/screen/admin/admin_dashboard_screen.dart';
-import 'package:chatApp/screen/Home/job_listings_screen.dart';
+import 'package:chatApp/screen/Home/HomeScreen.dart';
 import 'package:chatApp/screen/Auth/register.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // استيراد الحزم المطلوبة للإشعارات
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:chatApp/services/notification_service.dart';
+import 'package:chatApp/firebase/services/notification_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -236,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // نصوص الترحيب
                     const Text(
-                      'أهلاً بك مجدداً 👋',
+                      'أهلاً بك مجدداً ',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 28,

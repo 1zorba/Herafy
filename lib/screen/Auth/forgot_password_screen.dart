@@ -1,6 +1,6 @@
 // lib/screen/Auth/forgot_password_screen.dart
 
-import 'package:chatApp/screen/Auth/apiLogin.dart';
+import 'package:chatApp/screen/Auth/apis.dart';
 import 'package:chatApp/screen/Auth/verify_otp_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';

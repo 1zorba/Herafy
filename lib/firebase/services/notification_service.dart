@@ -5,7 +5,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../widgets/ipFun.dart';
+import '../../widgets/ipFun.dart';
 
 class NotificationService {
   final String _ip = ipClass( ).ip;

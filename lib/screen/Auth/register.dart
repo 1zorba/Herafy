@@ -1,6 +1,7 @@
 import 'dart:io';
-import 'package:chatApp/screen/Auth/ProfessionSelectionScreen.dart';
-import 'package:chatApp/screen/Auth/apiLogin.dart';
+
+import 'package:chatApp/screen/Auth/JobCategoriesScreen.dart';
+import 'package:chatApp/screen/Auth/apis.dart';
 import 'package:chatApp/widgets/userrole.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -11,18 +12,21 @@ class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
 
   @override
-  _SignupScreenState createState() => _SignupScreenState();
+  State<SignupScreen> createState() => _SignupScreenState();
 }
 
 class _SignupScreenState extends State<SignupScreen> {
   final _formKey = GlobalKey<FormState>();
+
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _phoneController = TextEditingController();
 
   UserRole _selectedRole = UserRole.worker;
+
   File? _selectedImageFile;
+
   bool _isLoading = false;
   bool _isPasswordVisible = false;
 
@@ -30,9 +34,8 @@ class _SignupScreenState extends State<SignupScreen> {
   String? _currentAddress;
   bool _isFetchingLocation = false;
 
-  // ألوان التصميم الموحدة بأسلوب Material Design 3
-  final Color primaryColor = const Color(0xFF6366F1); // Indigo
-  final Color accentColor = const Color(0xFF4F46E5); // Deep Indigo
+  final Color primaryColor = const Color(0xFF6366F1);
+  final Color accentColor = const Color(0xFF4F46E5);
   final Color backgroundColor = const Color(0xFFF8FAFC);
 
   @override
@@ -44,120 +47,215 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
+  // ============================================================
+  // تحديد الموقع
+  // ============================================================
+
   Future<void> _getLocation() async {
     setState(() => _isFetchingLocation = true);
+
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) throw 'خدمة تحديد الموقع معطلة.';
+
+      if (!serviceEnabled) {
+        throw 'خدمة تحديد الموقع معطلة.';
+      }
 
       LocationPermission permission = await Geolocator.checkPermission();
+
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
+
         if (permission == LocationPermission.denied) {
           throw 'تم رفض إذن الوصول للموقع.';
         }
       }
 
+      if (permission == LocationPermission.deniedForever) {
+        throw 'تم رفض إذن الموقع بشكل دائم. فعّل الموقع من إعدادات التطبيق.';
+      }
+
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
-      Placemark place = placemarks[0];
 
-      String address = [
-        place.locality,
-        place.administrativeArea,
-      ].where((s) => s != null && s.isNotEmpty).join(', ');
+      String address = 'الموقع الحالي';
+
+      // محاولة الحصول على العنوان، لكن لا نوقف العملية إذا فشلت
+      try {
+        final List<Placemark> placemarks = await placemarkFromCoordinates(
+          position.latitude,
+          position.longitude,
+        );
+
+        if (placemarks.isNotEmpty) {
+          final place = placemarks.first;
+
+          address = [place.locality, place.administrativeArea, place.country]
+              .where((value) => value != null && value.trim().isNotEmpty)
+              .join(', ');
+
+          if (address.isEmpty) {
+            address = 'الموقع الحالي';
+          }
+        }
+      } catch (e) {
+        debugPrint('Reverse Geocoding Error: $e');
+
+        // الموقع نفسه صحيح، فقط العنوان لم يتم تحديده
+        address = 'الموقع الحالي';
+      }
+
+      if (!mounted) return;
 
       setState(() {
         _currentPosition = position;
         _currentAddress = address;
-        _showToast('تم تحديد موقعك: $address', const Color(0xFF10B981));
       });
+
+      _showToast('تم تحديد موقعك بنجاح', const Color(0xFF10B981));
     } catch (e) {
+      debugPrint('Location Error: $e');
+
+      if (!mounted) return;
+
       _showToast(e.toString(), const Color(0xFFEF4444));
     } finally {
-      setState(() => _isFetchingLocation = false);
+      if (mounted) {
+        setState(() => _isFetchingLocation = false);
+      }
     }
   }
+  // ============================================================
+  // اختيار الصورة
+  // ============================================================
 
   Future<void> _pickImage() async {
     final pickedFile = await ImagePicker().pickImage(
       source: ImageSource.gallery,
     );
+
     if (pickedFile != null) {
-      setState(() => _selectedImageFile = File(pickedFile.path));
+      setState(() {
+        _selectedImageFile = File(pickedFile.path);
+      });
     }
   }
 
+  // ============================================================
+  // الانتقال للخطوة التالية
+  // ============================================================
+
   Future<void> _handleNextStep() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
     if (_selectedImageFile == null) {
       _showToast('يرجى اختيار صورة شخصية', Colors.orange);
       return;
     }
+
     if (_currentPosition == null) {
       _showToast('يرجى تحديد الموقع', Colors.orange);
       return;
     }
 
     final userData = {
-      'name': _nameController.text,
-      'email': _emailController.text,
+      'name': _nameController.text.trim(),
+      'email': _emailController.text.trim(),
       'password': _passwordController.text,
-      'phone': _phoneController.text,
+      'phone': _phoneController.text.trim(),
       'profileImage': _selectedImageFile,
       'position': _currentPosition,
-      'address': _currentAddress,
+      'address': _currentAddress ?? '',
     };
 
+    // ============================================================
+    // العامل والمعلم
+    // ينتقلان أولاً إلى اختيار الفئة
+    // ============================================================
+
     if (_selectedRole == UserRole.worker || _selectedRole == UserRole.teacher) {
+      if (!mounted) return;
+
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => ProfessionSelectionScreen(
-            userData: userData,
-            role: _selectedRole,
-          ),
+          builder: (context) =>
+              JobCategoriesScreen(role: _selectedRole, userData: userData),
         ),
       );
-    } else {
-      _performFinalSignUp(userData, null);
+
+      return;
     }
+
+    // ============================================================
+    // صاحب العمل
+    // لا يحتاج إلى فئة أو وظيفة
+    // ============================================================
+
+    await _performFinalSignUp(userData, null);
   }
+
+  // ============================================================
+  // التسجيل النهائي
+  // profession هنا أصبح job_id
+  // ============================================================
 
   Future<void> _performFinalSignUp(
     Map<String, dynamic> userData,
-    String? profession,
+    int? jobId,
   ) async {
     setState(() => _isLoading = true);
+
     try {
-      bool success = await apiUser().regeisterApi(
+      final Position position = userData['position'] as Position;
+
+      final bool success = await apiUser().regeisterApi(
         userData['name'],
         userData['email'],
         userData['password'],
         userData['phone'],
         userData['profileImage'],
         _selectedRole.name,
-        profession,
-        userData['position'].latitude,
-        userData['position'].longitude,
+        jobId,
+        position.latitude,
+        position.longitude,
         userData['address'],
       );
-      if (mounted && success) {
+
+      if (!mounted) return;
+
+      if (success) {
+        _showResultDialog('نجاح', 'تم إنشاء الحساب بنجاح', () {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        });
+      } else {
         _showResultDialog(
-          'نجاح',
-          'تم إنشاء الحساب بنجاح',
-          () => Navigator.of(context).popUntil((route) => route.isFirst),
+          'خطأ',
+          'فشل إنشاء الحساب. يرجى المحاولة مرة أخرى.',
+          () {
+            Navigator.pop(context);
+          },
         );
       }
+    } catch (e) {
+      if (!mounted) return;
+
+      _showResultDialog('خطأ', 'حدث خطأ أثناء إنشاء الحساب.', () {
+        Navigator.pop(context);
+      });
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
+
+  // ============================================================
+  // Snackbar
+  // ============================================================
 
   void _showToast(String message, Color color) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -175,9 +273,14 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
+  // ============================================================
+  // Dialog
+  // ============================================================
+
   void _showResultDialog(String title, String content, VoidCallback onPressed) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(
@@ -201,6 +304,10 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
     );
   }
+
+  // ============================================================
+  // الصفحة
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +349,6 @@ class _SignupScreenState extends State<SignupScreen> {
                 key: _formKey,
                 child: Column(
                   children: [
-                    // --- الهيدر والعنوان ---
                     const Text(
                       'انضم إلينا',
                       style: TextStyle(
@@ -252,7 +358,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         letterSpacing: 0.5,
                       ),
                     ),
+
                     const SizedBox(height: 6),
+
                     Text(
                       'قم بإنشاء حسابك الجديد بسهولة',
                       style: TextStyle(
@@ -260,9 +368,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         fontSize: 15,
                       ),
                     ),
+
                     const SizedBox(height: 24),
 
-                    // --- بطاقة استمارة التسجيل ---
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
@@ -280,38 +388,52 @@ class _SignupScreenState extends State<SignupScreen> {
                       child: Column(
                         children: [
                           _buildImagePicker(),
+
                           const SizedBox(height: 24),
+
                           _buildField(
                             _nameController,
                             'الاسم الكامل',
                             Icons.person_outline_rounded,
                           ),
+
                           const SizedBox(height: 16),
+
                           _buildField(
                             _emailController,
                             'البريد الإلكتروني',
                             Icons.alternate_email_rounded,
                             keyboard: TextInputType.emailAddress,
                           ),
+
                           const SizedBox(height: 16),
+
                           _buildField(
                             _passwordController,
                             'كلمة المرور',
                             Icons.lock_outline_rounded,
                             isPass: true,
                           ),
+
                           const SizedBox(height: 16),
+
                           _buildField(
                             _phoneController,
                             'رقم الهاتف',
                             Icons.phone_android_rounded,
                             keyboard: TextInputType.phone,
                           ),
+
                           const SizedBox(height: 24),
+
                           _buildRoleSelector(),
+
                           const SizedBox(height: 20),
+
                           _buildLocationTile(),
+
                           const SizedBox(height: 28),
+
                           _buildSubmitButton(),
                         ],
                       ),
@@ -326,7 +448,10 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  // --- حقل الإدخال المصمم بمعايير Material 3 ---
+  // ============================================================
+  // حقل الإدخال
+  // ============================================================
+
   Widget _buildField(
     TextEditingController controller,
     String label,
@@ -339,8 +464,13 @@ class _SignupScreenState extends State<SignupScreen> {
       obscureText: isPass && !_isPasswordVisible,
       keyboardType: keyboard,
       textAlign: TextAlign.right,
-      validator: (v) =>
-          v == null || v.trim().isEmpty ? 'هذا الحقل مطلوب' : null,
+      validator: (v) {
+        if (v == null || v.trim().isEmpty) {
+          return 'هذا الحقل مطلوب';
+        }
+
+        return null;
+      },
       style: const TextStyle(fontSize: 14, color: Color(0xFF0F172A)),
       decoration: InputDecoration(
         labelText: label,
@@ -354,8 +484,11 @@ class _SignupScreenState extends State<SignupScreen> {
                   size: 20,
                   color: Colors.grey[500],
                 ),
-                onPressed: () =>
-                    setState(() => _isPasswordVisible = !_isPasswordVisible),
+                onPressed: () {
+                  setState(() {
+                    _isPasswordVisible = !_isPasswordVisible;
+                  });
+                },
               )
             : null,
         suffixIcon: Icon(icon, color: primaryColor, size: 20),
@@ -385,7 +518,10 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  // --- محدد الصورة الشخصية ---
+  // ============================================================
+  // الصورة الشخصية
+  // ============================================================
+
   Widget _buildImagePicker() {
     return GestureDetector(
       onTap: _pickImage,
@@ -416,6 +552,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   : null,
             ),
           ),
+
           Positioned(
             bottom: 2,
             right: 2,
@@ -442,7 +579,10 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  // --- محدد الدور / الفئة ---
+  // ============================================================
+  // اختيار الدور
+  // ============================================================
+
   Widget _buildRoleSelector() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -462,7 +602,9 @@ class _SignupScreenState extends State<SignupScreen> {
             Icon(Icons.badge_rounded, size: 18, color: primaryColor),
           ],
         ),
+
         const SizedBox(height: 10),
+
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
@@ -482,10 +624,15 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Widget _buildRoleItem(UserRole role, String label) {
-    bool isSelected = _selectedRole == role;
+    final bool isSelected = _selectedRole == role;
+
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => _selectedRole = role),
+        onTap: () {
+          setState(() {
+            _selectedRole = role;
+          });
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -517,7 +664,10 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  // --- كارت تحديد الموقع ---
+  // ============================================================
+  // الموقع
+  // ============================================================
+
   Widget _buildLocationTile() {
     return Material(
       color: Colors.transparent,
@@ -559,7 +709,9 @@ class _SignupScreenState extends State<SignupScreen> {
                       : primaryColor,
                   size: 22,
                 ),
+
               const SizedBox(width: 12),
+
               Expanded(
                 child: Text(
                   _isFetchingLocation
@@ -584,7 +736,10 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  // --- زر الإرسال والاستمرار ---
+  // ============================================================
+  // زر التالي
+  // ============================================================
+
   Widget _buildSubmitButton() {
     return SizedBox(
       width: double.infinity,
