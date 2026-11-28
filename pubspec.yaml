@@ -1,20 +1,18 @@
 name: chatApp
 description: "A new Flutter project."
- 
- 
+
 version: 1.0.0+1
 
 environment:
   sdk: ^3.8.1
 
- 
 dependencies:
   flutter:
     sdk: flutter
- 
+
   cupertino_icons: ^1.0.8
   # google_fonts: ^6.3.2
-  image_picker: ^1.2.0
+  image_picker: ^1.2.1
   geolocator: ^14.0.2
   flutter_login: ^6.0.0
   # http: ^1.6.0
@@ -38,7 +36,15 @@ dependencies:
   audioplayers: ^6.5.1
   http: ^1.6.0
   convex_bottom_bar: ^3.2.0
-   # lottie: ^3.3.1
+  flutter_bloc: ^9.1.1
+  flutter_animate: ^4.5.2
+  cached_network_image: ^3.4.1
+  shimmer: 3.0.0
+  iconsax_flutter: 1.0.1
+  google_fonts: 6.2.1
+  shadcn_flutter:
+    0.0.39
+    # lottie: ^3.3.1
   # google_fonts: ^6.3.2
   # fluttertoast: ^9.0.0
   # smooth_page_indicator: ^2.0.1
@@ -69,12 +75,10 @@ flutter_native_splash:
   android_12:
     color: "#6366F1"
     image: "images/splash/splash1.png"
- 
+
 flutter_lints: ^5.0.0
 
- 
 flutter:
- 
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
@@ -86,7 +90,6 @@ flutter:
     - images/logo/
     - images/splash/
 
- 
   fonts:
     - family: Super Kindly.ttf
       fonts:

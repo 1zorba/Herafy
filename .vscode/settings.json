@@ -24,7 +24,9 @@
     "قائمة",
     "لبدء",
     "لمنع",
-    "مؤقت"
+    "مؤقت",
+    
   ],
+  "explorer.compactFolders": false,
   "cmake.sourceDirectory": "E:/my project APPS/chatApp/windows/flutter"
 }

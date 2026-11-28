@@ -11,11 +11,11 @@ plugins {
 android {
     namespace = "com.example.homeworks"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973" // تأكد من أن هذا مناسب
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatfibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
          isCoreLibraryDesugaringEnabled = true  
 
     }
